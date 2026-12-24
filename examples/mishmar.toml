@@ -1,0 +1,13 @@
+# One gate for the whole suite. Run: python -m mishmar -c examples/mishmar.toml
+[mishmar]
+fail_on = "high"            # low | medium | high | critical | none
+
+# shomer watches the code/deps/secrets; run it and read its JSON from stdout.
+[[tools]]
+name = "shomer"
+command = ["go", "run", "github.com/Amadeus-22/shomer/cmd/shomer@latest", "-target", ".", "-fail-on", "none", "-format", "json"]
+
+# galah reveals the external surface of a host or URL.
+[[tools]]
+name = "galah"
+command = ["go", "run", "github.com/Amadeus-22/galah/cmd/galah@latest", "-target", "example.com", "-fail-on", "none", "-format", "json"]

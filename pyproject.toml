@@ -1,0 +1,9 @@
+[project]
+name = "mishmar"
+version = "0.1.0"
+description = "Orchestration layer over the DevSecOps suite: run every tool, merge findings, one policy, one report."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
