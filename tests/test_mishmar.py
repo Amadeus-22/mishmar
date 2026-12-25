@@ -27,6 +27,15 @@ GALAH_JSON = {
         {"probe": "headers", "check": "Strict-Transport-Security", "severity": "medium", "title": "no HSTS", "target": "https://x", "detail": ""},
     ],
 }
+NISSAYON_JSON = {
+    "target": "http://localhost:3000", "total": 2, "vulnerable": 1, "failed": True,
+    "findings": [
+        {"attack": "sqli", "check": "login", "severity": "critical", "passed": False,
+         "defense_id": "sqli", "detail": "payload bypassed login", "defense": "Use parameterized queries."},
+        {"attack": "tls", "check": "protocol", "severity": "high", "passed": True,
+         "defense_id": "weak_tls", "detail": "TLSv1.3", "defense": "Disable TLS < 1.2."},
+    ],
+}
 
 
 class TestModel(unittest.TestCase):
@@ -58,9 +67,18 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual((f.tool, f.source, f.rule_id), ("galah", "headers", "Strict-Transport-Security"))
         self.assertEqual(f.location, "https://x")
 
+    def test_nissayon_adapter_keeps_only_vulnerabilities(self):
+        fs = adapters.get("nissayon").parse(NISSAYON_JSON)
+        # The held defense (tls passed) is dropped; only the sqli vuln remains.
+        self.assertEqual(len(fs), 1)
+        self.assertEqual((fs[0].tool, fs[0].source, fs[0].severity), ("nissayon", "sqli", Severity.CRITICAL))
+        self.assertIn("parameterized", fs[0].detail.lower())  # remediation carried
+        self.assertEqual(fs[0].location, "http://localhost:3000")
+
     def test_registry(self):
         self.assertIn("shomer", adapters.names())
         self.assertIn("galah", adapters.names())
+        self.assertIn("nissayon", adapters.names())
         self.assertIsNone(adapters.get("nope"))
 
 
